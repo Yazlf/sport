@@ -1,6 +1,47 @@
 import type { Exercise } from './db'
 
-export const SEED_EXERCISES: Exercise[] = [
+/** Images : Free Exercise DB (domaine public, Unlicense) — github.com/yuhonas/free-exercise-db */
+export const EXERCISE_IMAGES: Record<string, string> = {
+  'Développé couché barre': 'Barbell_Bench_Press_-_Medium_Grip',
+  'Développé incliné haltères': 'Incline_Dumbbell_Press',
+  'Écarté à la poulie': 'Cable_Crossover',
+  Pompes: 'Pushups',
+  Dips: 'Dips_-_Chest_Version',
+  Tractions: 'Pullups',
+  'Tirage vertical': 'Wide-Grip_Lat_Pulldown',
+  'Rowing barre': 'Bent_Over_Barbell_Row',
+  'Rowing haltère un bras': 'One-Arm_Dumbbell_Row',
+  'Tirage horizontal poulie': 'Seated_Cable_Rows',
+  'Soulevé de terre': 'Barbell_Deadlift',
+  'Développé militaire': 'Standing_Military_Press',
+  'Développé haltères assis': 'Seated_Dumbbell_Press',
+  'Élévations latérales': 'Side_Lateral_Raise',
+  'Oiseau (deltoïde arrière)': 'Reverse_Flyes',
+  'Face pull': 'Face_Pull',
+  'Curl barre': 'Barbell_Curl',
+  'Curl haltères': 'Dumbbell_Bicep_Curl',
+  'Curl marteau': 'Hammer_Curls',
+  'Extension triceps poulie': 'Triceps_Pushdown',
+  'Barre au front': 'EZ-Bar_Skullcrusher',
+  'Extension nuque haltère': 'Standing_Dumbbell_Triceps_Extension',
+  'Squat barre': 'Barbell_Squat',
+  'Presse à cuisses': 'Leg_Press',
+  'Fentes haltères': 'Dumbbell_Lunges',
+  'Leg extension': 'Leg_Extensions',
+  'Leg curl': 'Lying_Leg_Curls',
+  'Squat goblet': 'Goblet_Squat',
+  'Squat poids du corps': 'Bodyweight_Squat',
+  'Hip thrust': 'Barbell_Hip_Thrust',
+  'Soulevé de terre roumain': 'Romanian_Deadlift',
+  'Mollets debout': 'Standing_Calf_Raises',
+  'Gainage planche': 'Plank',
+  Crunch: 'Crunches',
+  'Relevé de jambes suspendu': 'Hanging_Leg_Raise',
+  Rameur: 'Rowing_Stationary',
+  'Corde à sauter': 'Rope_Jumping',
+}
+
+const BASE_EXERCISES: Exercise[] = [
   // Pectoraux
   { name: 'Développé couché barre', muscle: 'Pectoraux', equipment: 'salle' },
   { name: 'Développé incliné haltères', muscle: 'Pectoraux', equipment: 'halteres' },
@@ -47,3 +88,5 @@ export const SEED_EXERCISES: Exercise[] = [
   { name: 'Rameur', muscle: 'Cardio', equipment: 'salle' },
   { name: 'Corde à sauter', muscle: 'Cardio', equipment: 'poids_du_corps' },
 ]
+
+export const SEED_EXERCISES: Exercise[] = BASE_EXERCISES.map((e) => ({ ...e, image: EXERCISE_IMAGES[e.name] }))

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db, type Exercise } from '../db'
+import ExerciseImage from './ExerciseImage'
 
 interface Props {
   onPick: (ex: Exercise) => void
@@ -35,8 +36,9 @@ export default function ExercisePicker({ onPick, onClose }: Props) {
             <div key={muscle}>
               <h3>{muscle}</h3>
               {list.map((ex) => (
-                <button key={ex.id} className="list-item" onClick={() => onPick(ex)}>
-                  {ex.name}
+                <button key={ex.id} className="list-item list-item-img" onClick={() => onPick(ex)}>
+                  <ExerciseImage image={ex.image} />
+                  <span>{ex.name}</span>
                 </button>
               ))}
             </div>

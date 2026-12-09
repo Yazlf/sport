@@ -1,16 +1,20 @@
+import { CalendarDays, Dumbbell, House, LineChart as ChartIcon, UserRound } from 'lucide-react'
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
-import Home from './pages/Home'
-import WorkoutPage from './pages/WorkoutPage'
-import History from './pages/History'
+import ExerciseDetail from './pages/ExerciseDetail'
 import Exercises from './pages/Exercises'
+import History from './pages/History'
+import Home from './pages/Home'
 import ProfilePage from './pages/ProfilePage'
+import Progress from './pages/Progress'
+import WorkoutPage from './pages/WorkoutPage'
 import './App.css'
 
 const NAV = [
-  { to: '/', label: 'Accueil', icon: '🏠' },
-  { to: '/historique', label: 'Historique', icon: '📅' },
-  { to: '/exercices', label: 'Exercices', icon: '🏋️' },
-  { to: '/profil', label: 'Profil', icon: '👤' },
+  { to: '/', label: 'Accueil', Icon: House },
+  { to: '/historique', label: 'Séances', Icon: CalendarDays },
+  { to: '/progres', label: 'Progrès', Icon: ChartIcon },
+  { to: '/exercices', label: 'Exercices', Icon: Dumbbell },
+  { to: '/profil', label: 'Profil', Icon: UserRound },
 ]
 
 export default function App() {
@@ -21,17 +25,17 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/seance/:id" element={<WorkoutPage />} />
           <Route path="/historique" element={<History />} />
+          <Route path="/progres" element={<Progress />} />
           <Route path="/exercices" element={<Exercises />} />
+          <Route path="/exercice/:id" element={<ExerciseDetail />} />
           <Route path="/profil" element={<ProfilePage />} />
         </Routes>
       </main>
       <nav className="tabbar">
-        {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.to === '/'} className="tab">
-            <span className="tab-icon" aria-hidden>
-              {n.icon}
-            </span>
-            {n.label}
+        {NAV.map(({ to, label, Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className="tab">
+            <Icon size={22} strokeWidth={2} aria-hidden />
+            {label}
           </NavLink>
         ))}
       </nav>

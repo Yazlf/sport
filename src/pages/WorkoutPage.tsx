@@ -1,9 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Check, Trophy, X } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import ExerciseImage from '../components/ExerciseImage'
 import ExercisePicker from '../components/ExercisePicker'
 import { db, doneSetsCount, workoutVolume, type Exercise, type Workout, type WorkoutSet } from '../db'
 import { formatDate, formatDuration, formatKg } from '../format'
+import { bestE1rmBefore, e1rm } from '../stats'
 
 /** Rafraîchit l'affichage du chrono de séance chaque seconde */
 function useTick(active: boolean) {
@@ -47,9 +50,20 @@ export default function WorkoutPage() {
     return new Map(all.map((e) => [e.id!, e]))
   })
   const history = useLiveQuery(async () => {
-    if (!workout) return new Map<number, WorkoutSet[] | undefined>()
+    type H = { prev?: WorkoutSet[]; best: number }
+    if (!workout) return new Map<number, H>()
+    const all = (await db.workouts.toArray()).filter((w) => w.id !== workoutId)
     const entries = await Promise.all(
-      workout.exercises.map(async (e) => [e.exerciseId, await lastPerformance(e.exerciseId, workoutId)] as const),
+      workout.exercises.map(
+        async (e) =>
+          [
+            e.exerciseId,
+            {
+              prev: await lastPerformance(e.exerciseId, workoutId),
+              best: bestE1rmBefore(e.exerciseId, all, workout.startedAt),
+            },
+          ] as const,
+      ),
     )
     return new Map(entries)
   }, [workout?.exercises.map((e) => e.exerciseId).join(',')])
@@ -114,24 +128,30 @@ export default function WorkoutPage() {
 
       {workout.exercises.map((we, ei) => {
         const ex = exercisesById?.get(we.exerciseId)
-        const prev = history?.get(we.exerciseId)
+        const h = history?.get(we.exerciseId)
+        const prev = h?.prev
         return (
           <section key={ei} className="card">
-            <div className="row-between">
-              <strong>{ex?.name ?? 'Exercice supprimé'}</strong>
+            <div className="ex-head">
+              <Link to={`/exercice/${we.exerciseId}`} className="ex-head-link">
+                <ExerciseImage image={ex?.image} />
+                <div className="grow">
+                  <strong>{ex?.name ?? 'Exercice supprimé'}</strong>
+                  {prev && (
+                    <span className="muted small">
+                      Dernière fois : {prev.map((s) => `${s.reps}×${s.weightKg}`).join(' · ')}
+                    </span>
+                  )}
+                </div>
+              </Link>
               <button
                 className="icon-btn"
                 aria-label="Retirer l'exercice"
                 onClick={() => save((w) => w.exercises.splice(ei, 1))}
               >
-                ✕
+                <X size={18} />
               </button>
             </div>
-            {prev && (
-              <span className="muted small">
-                Dernière fois : {prev.map((s) => `${s.reps}×${s.weightKg}`).join(' · ')}
-              </span>
-            )}
             <div className="sets">
               <div className="set-row set-head">
                 <span>#</span>
@@ -142,7 +162,13 @@ export default function WorkoutPage() {
               </div>
               {we.sets.map((s, si) => (
                 <div key={si} className={`set-row${s.done ? ' set-done' : ''}`}>
-                  <span>{si + 1}</span>
+                  {s.done && h && h.best > 0 && e1rm(s) > h.best ? (
+                    <span className="pr" title="Nouveau record">
+                      <Trophy size={16} />
+                    </span>
+                  ) : (
+                    <span className="set-num">{si + 1}</span>
+                  )}
                   <input
                     type="number"
                     inputMode="numeric"
@@ -158,12 +184,14 @@ export default function WorkoutPage() {
                     value={s.weightKg}
                     onChange={(e) => updateSet(ei, si, { weightKg: Number(e.target.value) })}
                   />
-                  <input
-                    type="checkbox"
-                    checked={s.done}
-                    onChange={(e) => updateSet(ei, si, { done: e.target.checked })}
+                  <button
+                    className={`check${s.done ? ' check-on' : ''}`}
+                    aria-pressed={s.done}
                     aria-label="Série validée"
-                  />
+                    onClick={() => updateSet(ei, si, { done: !s.done })}
+                  >
+                    <Check size={18} strokeWidth={3} />
+                  </button>
                   <button
                     className="icon-btn"
                     aria-label="Supprimer la série"
@@ -190,7 +218,7 @@ export default function WorkoutPage() {
         )
       })}
 
-      <button className="btn btn-big" onClick={() => setPicking(true)}>
+      <button className="btn btn-big btn-dashed" onClick={() => setPicking(true)}>
         + Ajouter un exercice
       </button>
 

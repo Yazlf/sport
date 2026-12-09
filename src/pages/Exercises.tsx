@@ -1,5 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
+import { X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import ExerciseImage from '../components/ExerciseImage'
 import { db, type Equipment, type MuscleGroup } from '../db'
 import { EQUIPMENT_LABELS, MUSCLES } from '../labels'
 
@@ -45,17 +48,21 @@ export default function Exercises() {
         <section key={m}>
           <h2>{m}</h2>
           {groups.get(m)!.map((ex) => (
-            <div key={ex.id} className="list-item row-between">
-              <span>
-                {ex.name} <span className="muted small">· {EQUIPMENT_LABELS[ex.equipment]}</span>
-              </span>
+            <div key={ex.id} className="list-item list-item-img">
+              <Link to={`/exercice/${ex.id}`} className="ex-head-link">
+                <ExerciseImage image={ex.image} />
+                <span className="grow">
+                  {ex.name}
+                  <span className="muted small block">{EQUIPMENT_LABELS[ex.equipment]}</span>
+                </span>
+              </Link>
               {ex.custom && (
                 <button
                   className="icon-btn"
                   aria-label="Supprimer"
                   onClick={() => confirm(`Supprimer « ${ex.name} » ?`) && db.exercises.delete(ex.id!)}
                 >
-                  ✕
+                  <X size={18} />
                 </button>
               )}
             </div>

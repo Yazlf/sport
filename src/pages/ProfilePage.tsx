@@ -151,7 +151,7 @@ export default function ProfilePage() {
         <fieldset>
           <legend>Matériel disponible</legend>
           {(Object.keys(EQUIPMENT_LABELS) as Equipment[]).map((eq) => (
-            <label key={eq} className="check">
+            <label key={eq} className="check-label">
               <input type="checkbox" checked={p.equipment.includes(eq)} onChange={() => toggleEquipment(eq)} />
               {EQUIPMENT_LABELS[eq]}
             </label>

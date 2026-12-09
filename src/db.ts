@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { SEED_EXERCISES } from './seed'
+import { EXERCISE_IMAGES, SEED_EXERCISES } from './seed'
 
 export type Goal = 'masse' | 'force' | 'seche' | 'forme'
 export type Level = 'debutant' | 'intermediaire' | 'avance'
@@ -42,6 +42,8 @@ export interface Exercise {
   muscle: MuscleGroup
   equipment: Equipment
   custom?: boolean
+  /** Clé d'image dans public/exercises (2 positions : _0 et _1) */
+  image?: string
 }
 
 export interface WorkoutSet {
@@ -78,6 +80,18 @@ db.version(1).stores({
   exercises: '++id, name, muscle',
   workouts: '++id, startedAt, endedAt',
 })
+
+// v2 : ajout des illustrations aux exercices de base déjà enregistrés
+db.version(2)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table('exercises')
+      .toCollection()
+      .modify((e: Exercise) => {
+        if (!e.custom && EXERCISE_IMAGES[e.name]) e.image = EXERCISE_IMAGES[e.name]
+      }),
+  )
 
 db.on('populate', (tx) => {
   tx.table('exercises').bulkAdd(SEED_EXERCISES)
